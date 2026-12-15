@@ -1,92 +1,36 @@
-# Self-check results — Double Take
+# Testing — Double Take
 
-All checks below were run locally against the shipped files
-(Node v24.22.1; game code itself only needs a desktop browser, and
-`main.ts` targets Node 22+).
+## 自动自检
 
-## 1. Syntax
+```sh
+node main.ts
+```
 
-Extracted both inline `<script>` blocks from `game/index.html` and ran
-`node --check` on each: **OK, no syntax errors.**
+预期：全部检查 PASS，最后一行 `ALL CHECKS PASSED`，退出码 0。
+自检覆盖：
 
-## 2. No network
+- `game/index.html` 存在且为单文件
+- 无外部 URL、无 fetch/XHR/WebSocket、无 web storage
+- 至少 3 关、至少 12 处差异（实际 4 关、22 处）
+- 计时、计分、提示逻辑存在
+- README 含 make.fun 徽章且仓库名为 double-take
+- 截图存在且每张不超过 512 KiB
+- `out/dossier.json` 成功写出，游戏与截图复制到 `out/`
 
-Scanned `game/index.html` for `http://`, `https://`, `fetch(`,
-`XMLHttpRequest`, `WebSocket`, `<link`, `<img`, `localStorage`,
-`@import`, external `url(...)`: **zero matches.** The game is a single
-self-contained file (52.5 KiB: HTML + CSS + JS, procedural SVG scenes,
-WebAudio-synthesized sound) and plays fully offline.
+## 手动游玩检查
 
-## 3. Headless logic tests (65/65 passed)
+1. 浏览器打开 `game/index.html`，点「开始游戏」。
+2. 左右两图应显示同一场景，计时开始走动。
+3. 点击一处明显不同（例如第一关太阳颜色），两图同时出现绿圈，
+   分数 +100，进度点亮一格。
+4. 点击一处相同位置，应扣 25 分、时间 +3 秒并给出提示文字。
+5. 点「提示」，下一处不同被黄圈标出，扣 40 分，提示次数减一。
+6. 找完一关全部差异后「下一关」可用；四关找完显示总分与总用时。
+7. 窗口变窄（手机宽度）时两图上下排列，仍可点击。
 
-Loaded the pure data/logic script in a Node `vm` and tested the exposed
-helpers (`window.__DOUBLETAKE__`):
+## 差异清单（核对用）
 
-- **5 levels**, 5/6/6/7/7 = **31 differences**, all inside the scene
-  bounds, all with English + Chinese labels, pairwise spacing
-  > 1.6× the click radius (no ambiguous clicks).
-- **Scene identity:** for every level, base vs changed markup differs,
-  drawing is deterministic, and flipping **each single difference**
-  alone changes the scene — i.e. every difference is real, and because
-  both panels come from one drawing function, nothing else can differ.
-- **Perfect playthrough of all 5 levels wins** (found count, score =
-  click points + time bonus, 3 stars for a clean run).
-- Click tolerance: a click at 0.8× radius from a difference still hits;
-  re-clicking an already-found spot is penalised, not double-counted.
-- Wrong click: −50 pts, −5 s, combo reset. Combo scoring escalates
-  100 → 110 → …; hints are limited per level (3/3/3/2/2), cost 30 pts
-  and always target an unfound difference.
-- Timer expiry = lost; a wrong click at low time also loses; clicks
-  after game over are ignored. Stars degrade (1 wrong click → 2 stars).
-- Difficulty progression verified: radius 48→44→42→38→34 px and clock
-  150→140→135→130→125 s across the five levels.
-
-## 4. Real-browser playthrough (headless Chromium via Playwright)
-
-An automated player at 1280×720 opened the title, started level 1 and
-played with real mouse clicks:
-
-- Correct click on the changed panel: found 1/5, +100 pts, green rings
-  appeared on **both** panels.
-- Wrong click: score 100 → 50, combo reset, "✘ Not there! −50 pts, −5s".
-- Hint button: golden rings on both panels, hint count 3 → 2.
-- Clicked the remaining differences → **Level Clear card** (score 1195
-  incl. +715 time bonus, best combo ×4, 1 wrong click), Next → level 2
-  "Harbor at Dusk" 0/6.
-- Pause/resume works; 中文 toggle switches level name and HUD
-  （黄昏港口 / 💡 提示）.
-- **Zero page errors** across the whole session; `scrollWidth/Height`
-  equal the 1280×720 viewport (no scrolling) in every pose.
-- Levels 2, 3 and 5 were also rendered and visually inspected: every
-  difference is clearly visible (teal lighthouse stripe, coral sail,
-  missing flag/crate, full moon, green scarf, dark window, pine star,
-  vanished smoke, blue sled, golden lantern, sun sign, blue awning,
-  ginger cat, dark bulb, teal drum, firework).
-
-## 5. Screenshots
-
-Real renders of the shipped game (headless Chromium, 1280×720) from
-deterministic `?shot=title|play|garden|win` poses, palette-quantized:
-
-| File | Size | Dimensions |
-|---|---|---|
-| `01-title.png` | 101 KiB | 1280×720 |
-| `02-meadow.png` | 76 KiB | 1280×720 |
-| `03-garden-hint.png` | 84 KiB | 1280×720 |
-| `04-victory.png` | 101 KiB | 1280×720 |
-
-All within this bounty's caps (≤ 256 KiB, long edge ≤ 1280).
-
-## 6. `node main.ts`
-
-Verifies layout, screenshot count (4), per-screenshot caps
-(256 KiB / 1280 px long edge, read from the PNG IHDR), no external
-references, no web storage, content counts (5 levels, 31 differences,
-52.5 KiB single file), copies `game/` + `screenshots/` to `out/` with
-0644/0755 modes, and writes `out/dossier.json` via the verbatim
-official kit `vendor/makefun-game.ts` (`buildDossier`, sha256
-`dc67187521b24025ff952f8c231485a6eb92d6d71d29edd2a08154ffb4376129`,
-verified after copy): **all checks passed, exit code 0.**
-
-Re-verified after the final file rewrite for resubmission:
-`node main.ts` still passes every check with exit code 0.
+- 草甸：太阳颜色、树上苹果、花的颜色、少一朵花、云朵位置
+- 港口：船帆颜色、灯塔条纹、海鸥影子、浮标、多一只海鸥
+- 雪夜村庄：月亮形状、烟囱、门颜色、雪人围巾、星星、松树高度
+- 灯会夜市：灯笼颜色、少一盏灯笼、灯笼大小、招牌字、糖葫芦、多一个灯笼
