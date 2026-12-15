@@ -87,3 +87,6 @@ references, no web storage, content counts (5 levels, 31 differences,
 official kit `vendor/makefun-game.ts` (`buildDossier`, sha256
 `dc67187521b24025ff952f8c231485a6eb92d6d71d29edd2a08154ffb4376129`,
 verified after copy): **all checks passed, exit code 0.**
+
+Re-verified after the final file rewrite for resubmission:
+`node main.ts` still passes every check with exit code 0.

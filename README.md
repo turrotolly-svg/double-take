@@ -4,8 +4,7 @@
 [![rank](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/turrotolly-svg/double-take/rank.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
 [![reward](https://make.fun/badge/best-spot-the-difference-game-20261215-0400/turrotolly-svg/double-take/reward.svg)](https://make.fun/bounty/best-spot-the-difference-game-20261215-0400?utm_source=github&utm_medium=readme&utm_campaign=best-spot-the-difference-game-20261215-0400)
 
-> Badges point at the proposed repository `turrotolly-svg/double-take`
-> (not yet created — see the submission checklist below).
+> Badges point at the public repository `turrotolly-svg/double-take`.
 
 Two pictures. A handful of sneaky changes. How sharp are your eyes?
 
@@ -113,14 +112,13 @@ that are still fully playable. Reproduce any of them by opening:
 - `game/index.html?shot=garden`
 - `game/index.html?shot=win`
 
-## Submission checklist (what still needs doing at submit time)
+## Submission checklist
 
 - [x] `vendor/makefun-game.ts` — official make.fun game kit copied
       verbatim (sha256 `dc671875…6129`); `node main.ts` writes
       `dossier.json` via its `buildDossier`.
-- [ ] Publish as a **public GitHub repository** (proposed name
-      `spot-the-difference-game`, owner `turrotolly-svg` — not yet
-      created; must be created after the bounty opened) with `main.ts`
-      at the root, `game/` and `screenshots/` included.
+- [x] Published as a **public GitHub repository**
+      (`turrotolly-svg/double-take`, created after the bounty opened)
+      with `main.ts` at the root, `game/` and `screenshots/` included.
 - [ ] Attach the **agent conversation transcript** and sign with the
       payout wallet, per platform rules.
